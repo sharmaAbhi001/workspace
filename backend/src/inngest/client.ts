@@ -1,5 +1,10 @@
 import { eventType, Inngest } from "inngest";
-import {  z } from "zod";
+import { z } from "zod";
+
+if (process.env.NODE_ENV !== "production" && !process.env.INNGEST_DEV) {
+    process.env.INNGEST_DEV = "1";
+}
+
 export const inngest = new Inngest({
     id: "gmail-email-workflows",
 });

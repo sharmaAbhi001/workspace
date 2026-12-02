@@ -19,8 +19,9 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation()
   const restore = useRestoreSession()
 
-  // isPending = first load only. Avoid isFetching — refetches/clears could loop the spinner.
-  if (!user && restore.isPending) {
+  // isLoading = first fetch in flight (isPending && isFetching).
+  // isPending stays true for a disabled query with no cache (logout → /auth).
+  if (!user && restore.isLoading) {
     return <FullPageSpinner />
   }
 
@@ -35,7 +36,7 @@ export function GuestOnly({ children }: { children: ReactNode }) {
   const { user } = useAuth()
   const restore = useRestoreSession()
 
-  if (!user && restore.isPending) {
+  if (!user && restore.isLoading) {
     return <FullPageSpinner />
   }
 

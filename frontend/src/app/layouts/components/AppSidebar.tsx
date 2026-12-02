@@ -25,7 +25,7 @@ type NavItem = {
 
 const primaryNav: NavItem[] = [
   { label: "Dashboard", to: paths.dashboard, icon: LayoutDashboard, end: true },
-  { label: "Inbox", to: paths.inbox, icon: Inbox, soon: true },
+  { label: "Inbox", to: paths.inbox, icon: Inbox },
   { label: "Documents", to: paths.documents, icon: FileText, soon: true },
   { label: "Assistant", to: paths.agent, icon: Bot, soon: true },
 ]

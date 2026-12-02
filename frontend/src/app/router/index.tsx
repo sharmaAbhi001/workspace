@@ -13,6 +13,7 @@ import { GoogleAuthBridge } from "@/features/auth/components/GoogleAuthBridge"
 const LandingPage = lazy(() => import("@/features/landing").then((m) => ({ default: m.LandingPage })))
 const AuthPage = lazy(() => import("@/features/auth").then((m) => ({ default: m.AuthPage })))
 const DashboardPage = lazy(() => import("@/features/dashboard").then((m) => ({ default: m.DashboardPage })))
+const InboxPage = lazy(() => import("@/features/inbox").then((m) => ({ default: m.InboxPage })))
 const SettingsPage = lazy(() => import("@/features/settings").then((m) => ({ default: m.SettingsPage })))
 const PrivacyPage = lazy(() => import("@/features/legal/pages/PrivacyPage").then((m) => ({ default: m.PrivacyPage })))
 const TermsPage = lazy(() => import("@/features/legal/pages/TermsPage").then((m) => ({ default: m.TermsPage })))
@@ -69,6 +70,14 @@ export function AppRouter() {
             element={
               <Suspense fallback={null}>
                 <DashboardPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="inbox/:emailId?"
+            element={
+              <Suspense fallback={null}>
+                <InboxPage />
               </Suspense>
             }
           />
