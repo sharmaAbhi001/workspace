@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Loader2 } from "lucide-react"
+import { Check, Loader2 } from "lucide-react"
 import { useEffect, useState, type ReactNode } from "react"
 import { useForm } from "react-hook-form"
 import { Link, useSearchParams } from "react-router-dom"
@@ -7,15 +7,11 @@ import { Link, useSearchParams } from "react-router-dom"
 import { paths } from "@/app/router/paths"
 import { getApiErrorMessage } from "@/shared/api/error"
 import { GoogleIcon } from "@/shared/components/icons/BrandIcons"
+import { Logo } from "@/shared/components/brand/Logo"
+import { InboxField } from "@/shared/components/matrix/InboxField"
+import { LANES } from "@/shared/components/matrix/lanes"
 import { ThemeToggle } from "@/shared/components/ThemeToggle"
 import { Button, buttonVariants } from "@/shared/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card"
 import { Separator } from "@/shared/components/ui/separator"
 import { cn } from "@/shared/lib/utils"
 
@@ -133,27 +129,54 @@ export function AuthPage() {
   }
 
   return (
-    <div className="flex min-h-svh flex-col bg-background">
-      <header className="flex items-center justify-between px-4 py-4 sm:px-6">
-        <Link to={paths.home} className="text-lg font-semibold tracking-tight">
-          Workspace
-        </Link>
-        <ThemeToggle />
-      </header>
+    <div className="grid min-h-svh bg-background lg:grid-cols-[1fr_1.1fr]">
+      <div className="flex flex-col">
+        <header className="flex items-center justify-between px-5 py-5 sm:px-8">
+          <Link to={paths.home} className="rounded-md">
+            <Logo />
+          </Link>
+          <ThemeToggle />
+        </header>
 
-      <main className="flex flex-1 items-center justify-center px-4 py-12">
-        <Card className="w-full max-w-md shadow-sm">
-          <CardHeader className="text-center">
-            <CardTitle className="text-2xl">
+        <main className="flex flex-1 items-center justify-center px-5 pb-12 sm:px-8">
+          <div className="w-full max-w-sm">
+            <h1 className="font-display text-[2.75rem]">
               {isCreate ? "Create your account" : "Welcome back"}
-            </CardTitle>
-            <CardDescription>
+            </h1>
+            <p className="mt-2 text-muted-foreground">
               {isCreate
-                ? "Enter your details to get started with Workspace."
-                : "Sign in to continue to Workspace."}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-5">
+                ? "Sign in with the Google account you use for Gmail. It takes a minute."
+                : "Log in to see what's waiting for you."}
+            </p>
+            <div className="mt-8 space-y-5">
+            <Button
+              type="button"
+              className="h-11 w-full gap-2.5 bg-foreground text-background hover:bg-foreground/85"
+              size="lg"
+              disabled={isBusy}
+              onClick={handleGoogleClick}
+            >
+              {googleAuth.isPending ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  Redirecting…
+                </>
+              ) : (
+                <>
+                  <span className="flex size-6 items-center justify-center rounded-sm bg-white">
+                    <GoogleIcon className="size-4" />
+                  </span>
+                  Continue with Google
+                </>
+              )}
+            </Button>
+
+            <div className="flex items-center gap-3">
+              <Separator className="flex-1" />
+              <span className="text-xs text-muted-foreground">or with email</span>
+              <Separator className="flex-1" />
+            </div>
+
             {isCreate ? (
               <form
                 className="space-y-3"
@@ -316,32 +339,6 @@ export function AuthPage() {
               </form>
             )}
 
-            <div className="flex items-center gap-3">
-              <Separator className="flex-1" />
-              <span className="text-xs text-muted-foreground">or</span>
-              <Separator className="flex-1" />
-            </div>
-
-            <Button
-              type="button"
-              variant="outline"
-              className="h-11 w-full gap-2.5"
-              size="lg"
-              disabled={isBusy}
-              onClick={handleGoogleClick}
-            >
-              {googleAuth.isPending ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  Redirecting…
-                </>
-              ) : (
-                <>
-                  <GoogleIcon className="size-5" />
-                  Continue with Google
-                </>
-              )}
-            </Button>
 
             <p className="text-center text-sm text-muted-foreground">
               {isCreate ? "Already have an account?" : "Don't have an account?"}{" "}
@@ -365,10 +362,44 @@ export function AuthPage() {
             >
               Back to home
             </Link>
-          </CardContent>
-        </Card>
-      </main>
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <AuthAside />
     </div>
+  )
+}
+
+function AuthAside() {
+  return (
+    <aside className="relative hidden flex-col overflow-hidden bg-ink text-ink-foreground lg:flex [--border:color-mix(in_oklab,var(--ink-foreground)_10%,transparent)] [--chart-3:color-mix(in_oklab,var(--primary)_70%,white)] [--foreground:var(--ink-foreground)]">
+      <div className="relative min-h-0 flex-1">
+        <InboxField className="absolute inset-0 [mask-image:linear-gradient(to_bottom,black_70%,transparent)]" />
+      </div>
+      <div className="relative p-10 pt-0">
+        <ul className="mb-8 flex flex-wrap gap-x-5 gap-y-2 text-[12px]" aria-hidden>
+          {LANES.map((lane, i) => (
+            <li key={lane.label} className="flex items-center gap-2">
+              <span className={["size-2 bg-highlight", "size-2 bg-primary", "size-2 bg-chart-3", "size-2 bg-ink-foreground/35"][i]} />
+              <span className={i === 0 ? "font-medium" : "text-ink-foreground/65"}>{lane.label}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="font-display max-w-md text-[2.5rem]">
+          Every reply drafted. Nothing sent without you.
+        </p>
+        <ul className="mt-6 space-y-2 text-sm text-ink-foreground/70">
+          {["Read-only access to Gmail", "Drafts use your own documents", "Disconnect any time"].map((item) => (
+            <li key={item} className="flex items-center gap-2.5">
+              <Check className="size-4 text-highlight" aria-hidden />
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </aside>
   )
 }
 

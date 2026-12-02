@@ -7,4 +7,6 @@ export const paths = {
   documents: "/app/documents",
   agent: "/app/agent",
   settings: "/app/settings",
+  privacy: "/privacy",
+  terms: "/terms",
 } as const

@@ -3,6 +3,7 @@ import { useState } from "react"
 import { Outlet } from "react-router-dom"
 
 import { AppSidebar } from "@/app/layouts/components/AppSidebar"
+import { Logo } from "@/shared/components/brand/Logo"
 import { ThemeToggle } from "@/shared/components/ThemeToggle"
 import { buttonVariants } from "@/shared/components/ui/button"
 import {
@@ -24,7 +25,7 @@ export function AppLayout() {
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col md:pl-64">
-        <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b bg-background/90 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-3 border-b bg-background/85 px-4 backdrop-blur-md sm:px-6 lg:px-10">
           <div className="flex items-center gap-2 md:hidden">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger
@@ -40,7 +41,7 @@ export function AppLayout() {
                 <AppSidebar onNavigate={() => setMobileOpen(false)} />
               </SheetContent>
             </Sheet>
-            <span className="font-semibold tracking-tight">Workspace</span>
+            <Logo />
           </div>
 
           <div className="ml-auto">
@@ -48,7 +49,7 @@ export function AppLayout() {
           </div>
         </header>
 
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="flex-1 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
           <Outlet />
         </main>
       </div>

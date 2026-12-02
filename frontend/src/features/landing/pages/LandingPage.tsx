@@ -1,27 +1,35 @@
+import { useState } from "react"
+
+import { SoundProvider } from "@/shared/sound/SoundProvider"
+
+import { Contact } from "../components/Contact"
 import { Faq } from "../components/Faq"
-import { FeatureSpotlights } from "../components/FeatureSpotlights"
-import { FeaturesGrid } from "../components/FeaturesGrid"
-import { FinalCta } from "../components/FinalCta"
-import { Footer } from "../components/Footer"
 import { Hero } from "../components/Hero"
-import { HowItWorks } from "../components/HowItWorks"
+import { IntroLoader, shouldShowIntro } from "../components/IntroLoader"
 import { Navbar } from "../components/Navbar"
-import { Security } from "../components/Security"
+import { ProductShowcase } from "../components/ProductShowcase"
+import { ScrollStory } from "../components/ScrollStory"
+import { useSmoothScroll } from "../components/useSmoothScroll"
+import { WhyItMatters } from "../components/WhyItMatters"
 
 export function LandingPage() {
+  useSmoothScroll()
+  const [intro, setIntro] = useState(shouldShowIntro)
+
   return (
+    <SoundProvider>
     <div className="min-h-svh bg-background">
+      {intro ? <IntroLoader onDone={() => setIntro(false)} /> : null}
       <Navbar />
       <main>
-        <Hero />
-        <HowItWorks />
-        <FeaturesGrid />
-        <FeatureSpotlights />
-        <Security />
+        <Hero ready={!intro} />
+        <ProductShowcase />
+        <ScrollStory />
+        <WhyItMatters />
         <Faq />
-        <FinalCta />
+        <Contact />
       </main>
-      <Footer />
     </div>
+    </SoundProvider>
   )
 }

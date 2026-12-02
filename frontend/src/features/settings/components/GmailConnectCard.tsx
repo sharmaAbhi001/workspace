@@ -5,13 +5,6 @@ import { useSearchParams } from "react-router-dom"
 import { getApiErrorMessage } from "@/shared/api/error"
 import { GmailIcon } from "@/shared/components/icons/BrandIcons"
 import { Button } from "@/shared/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card"
 
 import { useConnectGmail } from "../hooks/use-connect-gmail"
 import { useIntegrations } from "../hooks/use-integrations"
@@ -62,72 +55,70 @@ export function GmailConnectCard() {
 
   return (
     <>
-      <Card>
-        <CardHeader className="flex flex-row items-start gap-3 space-y-0">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
-            <GmailIcon className="size-6" />
-          </div>
-          <div className="min-w-0 flex-1 space-y-1">
-            <CardTitle>Gmail</CardTitle>
-            <CardDescription>
-              Connect Gmail so Workspace can read mail, draft replies, and keep
-              you in control of every send.
-            </CardDescription>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {banner ? (
-            <p
-              className="text-sm text-muted-foreground"
-              role="status"
-            >
-              {banner}
-            </p>
-          ) : null}
-
-          {integrations.isPending ? (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" />
-              Loading connections…
+      <section className="overflow-hidden rounded-2xl border bg-card">
+        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:p-6">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border bg-background">
+            <GmailIcon className="size-7" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-semibold">Gmail</h2>
+              {gmailAccounts.length > 0 ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
+                  <span className="size-1.5 rounded-full bg-success" />
+                  Connected
+                </span>
+              ) : null}
             </div>
-          ) : gmailAccounts.length > 0 ? (
-            <ul className="space-y-2">
-              {gmailAccounts.map((account) => (
-                <li
-                  key={account.id}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-border/80 px-3 py-2"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">
-                      {account.providerEmail}
-                    </p>
-                    <p className="text-xs text-muted-foreground">Connected</p>
-                  </div>
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium tracking-wide text-primary uppercase">
-                    Active
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              No Gmail account connected yet.
+            <p className="mt-1 text-sm text-muted-foreground">
+              Workspace reads new mail to sort it and draft replies. It never
+              sends anything without your approval.
             </p>
-          )}
-
+          </div>
           <Button
             type="button"
-            className="gap-2"
+            className="h-9 gap-2 px-3.5 sm:self-center"
+            variant={gmailAccounts.length > 0 ? "outline" : "default"}
             onClick={() => {
               setError(null)
               setOpen(true)
             }}
           >
-            <GmailIcon className="size-4" />
-            {gmailAccounts.length > 0 ? "Connect another Gmail" : "Integrate Gmail"}
+            {gmailAccounts.length > 0 ? "Add another account" : "Connect Gmail"}
           </Button>
-        </CardContent>
-      </Card>
+        </div>
+
+        {banner ? (
+          <p className="border-t bg-accent/50 px-5 py-3 text-sm text-accent-foreground sm:px-6" role="status">
+            {banner}
+          </p>
+        ) : null}
+
+        <div className="border-t bg-background/60">
+          {integrations.isPending ? (
+            <div className="flex items-center gap-2 px-5 py-4 text-sm text-muted-foreground sm:px-6">
+              <Loader2 className="size-4 animate-spin" />
+              Loading connected accounts…
+            </div>
+          ) : gmailAccounts.length > 0 ? (
+            <ul className="divide-y">
+              {gmailAccounts.map((account) => (
+                <li
+                  key={account.id}
+                  className="flex items-center justify-between gap-3 px-5 py-3.5 sm:px-6"
+                >
+                  <p className="truncate text-sm font-medium">{account.providerEmail}</p>
+                  <span className="shrink-0 text-xs text-muted-foreground">Syncing</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="px-5 py-4 text-sm text-muted-foreground sm:px-6">
+              No account connected yet. Connect one to start getting drafts.
+            </p>
+          )}
+        </div>
+      </section>
 
       <GmailConsentDialog
         open={open}
