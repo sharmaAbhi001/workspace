@@ -1,3 +1,4 @@
+import { Loader2, RefreshCw } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 
@@ -5,6 +6,7 @@ import { paths } from "@/app/router/paths"
 import { Button } from "@/shared/components/ui/button"
 import { getApiErrorMessage } from "@/shared/api/error"
 import { cn } from "@/shared/lib/utils"
+import { useIntegrations } from "@/features/settings/hooks/use-integrations"
 
 import { EmailListPane } from "../components/EmailListPane"
 import { EmailThread } from "../components/EmailThread"
@@ -12,8 +14,8 @@ import { InboxFilters } from "../components/InboxFilters"
 import { useEmailDetail } from "../hooks/use-email-detail"
 import { useEmailList } from "../hooks/use-email-list"
 import { usePatchEmail } from "../hooks/use-patch-email"
-import { useSeedEmails } from "../hooks/use-seed-emails"
-import type { EmailCategory, EmailFolder, EmailListParams, SeededEmail } from "../types"
+import { useSyncGmail } from "../hooks/use-sync-gmail"
+import type { EmailCategory, EmailFolder, EmailListParams } from "../types"
 import { EMAIL_CATEGORIES, PROCESSING_STATUSES } from "../types"
 
 function parseFolder(value: string | null): EmailFolder {
@@ -41,7 +43,9 @@ export function InboxPage() {
   const category = parseCategory(searchParams.get("category"))
   const q = searchParams.get("q") ?? ""
   const [searchInput, setSearchInput] = useState(q)
-  const [seeded, setSeeded] = useState<SeededEmail[] | null>(null)
+  const [watchGeneration, setWatchGeneration] = useState(0)
+  const [syncNotice, setSyncNotice] = useState<string | null>(null)
+  const watching = watchGeneration > 0
 
   const listParams = useMemo<EmailListParams>(
     () => ({
@@ -54,11 +58,16 @@ export function InboxPage() {
     [category, folder, q]
   )
 
-  const list = useEmailList(listParams)
+  const list = useEmailList(listParams, { poll: watching })
   const detail = useEmailDetail(emailId)
   const patch = usePatchEmail()
-  const seed = useSeedEmails()
+  const integrations = useIntegrations()
+  const sync = useSyncGmail()
   const markedReadId = useRef<string | null>(null)
+  const gmailAccounts =
+    integrations.data?.filter(
+      (item) => item.provider === "GMAIL" && item.status === "ACTIVE"
+    ) ?? []
 
   useEffect(() => {
     const handle = window.setTimeout(() => {
@@ -74,6 +83,12 @@ export function InboxPage() {
     }, 300)
     return () => window.clearTimeout(handle)
   }, [searchInput, setSearchParams])
+
+  useEffect(() => {
+    if (watchGeneration === 0) return
+    const timer = window.setTimeout(() => setWatchGeneration(0), 180_000)
+    return () => window.clearTimeout(timer)
+  }, [watchGeneration])
 
   useEffect(() => {
     if (!emailId || !detail.data || detail.data.isRead) return
@@ -103,13 +118,29 @@ export function InboxPage() {
     })
   }
 
-  async function insertSamples() {
-    const result = await seed.mutateAsync()
-    setSeeded(result.emails)
-    const first = result.emails[0]
-    if (first) {
-      void navigate(`${paths.inbox}/${first.emailId}${searchSuffix}`)
+  function syncInbox() {
+    if (!integrations.isPending && gmailAccounts.length === 0) {
+      void navigate(paths.settings)
+      return
     }
+
+    setSyncNotice(null)
+    sync.mutate(
+      gmailAccounts.map((account) => account.id),
+      {
+        onSuccess: (result) => {
+          setWatchGeneration((current) => current + 1)
+          if (folder !== "all") updateFolder("all")
+          const accountLabel =
+            result.count === 1
+              ? (gmailAccounts[0]?.providerEmail ?? "your Gmail account")
+              : `${result.count} Gmail accounts`
+          setSyncNotice(
+            `Sync started for ${accountLabel}. Mail from ${result.from} through ${result.to} will appear here as it is fetched.`
+          )
+        },
+      }
+    )
   }
 
   return (
@@ -140,42 +171,34 @@ export function InboxPage() {
         </div>
         <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
           <p className="text-sm font-medium">Inbox</p>
-          {import.meta.env.DEV ? (
-            <Button
-              type="button"
-              size="xs"
-              variant="outline"
-              disabled={seed.isPending}
-              onClick={() => void insertSamples()}
-            >
-              Insert sample emails
-            </Button>
-          ) : null}
+          <Button
+            type="button"
+            size="xs"
+            variant="outline"
+            disabled={integrations.isPending || sync.isPending}
+            onClick={syncInbox}
+          >
+            {sync.isPending ? (
+              <Loader2 className="animate-spin" />
+            ) : (
+              <RefreshCw />
+            )}
+            {!integrations.isPending && gmailAccounts.length === 0
+              ? "Connect Gmail"
+              : sync.isPending
+                ? "Syncing"
+                : "Sync"}
+          </Button>
         </div>
-        {seed.isError ? (
+        {sync.isError ? (
           <p className="px-3 py-2 text-xs text-destructive">
-            {getApiErrorMessage(seed.error)}
+            {getApiErrorMessage(sync.error)}
           </p>
         ) : null}
-        {seeded ? (
-          <div className="max-h-40 overflow-y-auto border-b bg-muted/40 px-3 py-2 text-xs">
-            <p className="font-medium">
-              Queued for processing — open{" "}
-              <a
-                className="underline"
-                href="http://localhost:8288"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Inngest
-              </a>
-            </p>
-            {seeded.map((item) => (
-              <pre key={item.emailId} className="mt-2 whitespace-pre-wrap break-all">
-                {JSON.stringify(item.inngestEvent, null, 2)}
-              </pre>
-            ))}
-          </div>
+        {syncNotice ? (
+          <p className="border-b bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+            {syncNotice}
+          </p>
         ) : null}
         <div className="min-h-0 flex-1 overflow-hidden">
           <EmailListPane
@@ -195,7 +218,7 @@ export function InboxPage() {
       >
         {!emailId ? (
           <div className="flex h-full items-center justify-center p-6 text-sm text-muted-foreground">
-            Select a message, or insert samples and process them in Inngest.
+            Select a message, or sync Gmail to pull the last 30 days of mail.
           </div>
         ) : detail.isLoading ? (
           <p className="p-6 text-sm text-muted-foreground">Loading message…</p>

@@ -19,6 +19,10 @@ export const CATEGORY_CHIP_CLASS: Record<EmailCategory, string> = {
     "border-indigo-500/40 bg-indigo-500/15 text-indigo-800 dark:text-indigo-200",
   FOLLOW_UP:
     "border-orange-500/40 bg-orange-500/15 text-orange-900 dark:text-orange-200",
+  SECURITY:
+    "border-yellow-600/40 bg-yellow-500/15 text-yellow-950 dark:text-yellow-200",
+  RECRUITING:
+    "border-lime-600/40 bg-lime-500/15 text-lime-950 dark:text-lime-200",
 }
 
 export const STATUS_CHIP_CLASS: Record<ProcessingStatus, string> = {
@@ -73,6 +77,8 @@ export const CATEGORY_LABELS: Record<EmailCategory, string> = {
   SPAM: "Spam",
   MEETING: "Meeting",
   FOLLOW_UP: "Follow-up",
+  SECURITY: "Security",
+  RECRUITING: "Recruiting",
 }
 
 export function formatStatus(status: ProcessingStatus) {

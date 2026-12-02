@@ -109,6 +109,8 @@ enum EmailCategory {
   SPAM
   MEETING
   FOLLOW_UP
+  SECURITY
+  RECRUITING
 }
 
 enum ProcessingStatus {

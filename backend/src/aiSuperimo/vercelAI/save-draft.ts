@@ -55,6 +55,13 @@ export async function saveDraftRound(
   return row;
 }
 
+export async function markEmailProcessingFailed(emailId: string): Promise<void> {
+  await prisma.email.updateMany({
+    where: { id: emailId, processingStatus: "PROCESSING" },
+    data: { processingStatus: "FAILED" },
+  });
+}
+
 export async function markEmailProcessingDone(emailId: string): Promise<void> {
   await prisma.email.update({
     where: { id: emailId },

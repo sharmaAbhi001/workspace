@@ -391,7 +391,7 @@ function AuthAside() {
           Every reply drafted. Nothing sent without you.
         </p>
         <ul className="mt-6 space-y-2 text-sm text-ink-foreground/70">
-          {["Read-only access to Gmail", "Drafts use your own documents", "Disconnect any time"].map((item) => (
+          {["Mail, Docs, Calendar, and Meet", "Drafts use your own documents", "Disconnect any time"].map((item) => (
             <li key={item} className="flex items-center gap-2.5">
               <Check className="size-4 text-highlight" aria-hidden />
               {item}

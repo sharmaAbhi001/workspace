@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { google, gmail_v1 } from "googleapis";
 import { NonRetriableError } from "inngest";
 import { prisma } from "../../config/database/client.js";
+import { htmlToReadableText } from "../../utils/email-body.js";
 import {
     buildAttachmentStorageKey,
     putAttachmentObject,
@@ -405,7 +406,12 @@ export function parseGmailMessage(
 
     const parts = collectParts(data.payload);
     const { text, html } = extractBodies(parts);
-    const body = text ?? html ?? data.snippet ?? "";
+    const plain = text?.trim() ?? "";
+    const body = plain
+        ? htmlToReadableText(plain)
+        : html
+          ? htmlToReadableText(html)
+          : (data.snippet ?? "");
 
     const labels = data.labelIds ?? [];
     const isRead = !labels.includes("UNREAD");
@@ -457,7 +463,15 @@ async function saveAttachmentsForEmail(params: {
     emailId: string;
     attachments: ParsedAttachmentMeta[];
 }) {
+    const stored = await prisma.attachment.findMany({
+        where: { emailId: params.emailId },
+        select: { providerAttachmentId: true },
+    });
+    const alreadySaved = new Set(stored.map((row) => row.providerAttachmentId));
+
     for (const meta of params.attachments) {
+        if (alreadySaved.has(meta.providerAttachmentId)) continue;
+
         try {
             if (meta.sizeBytes > MAX_ATTACHMENT_BYTES) {
                 await prisma.attachment.create({
@@ -537,12 +551,25 @@ export async function fetchAndSaveEmails(
             userId: integration.userId,
             providerId: { in: messageIds },
         },
-        select: { providerId: true },
+        select: {
+            id: true,
+            providerId: true,
+            processingStatus: true,
+            processingStartedAt: true,
+        },
     });
-    const seen = new Set(existing.map((e) => e.providerId));
+    const byProvider = new Map(existing.map((row) => [row.providerId, row]));
 
-    const created: string[] = [];
-    for (const id of messageIds.filter((m) => !seen.has(m))) {
+    const saved: string[] = [];
+    for (const id of messageIds) {
+        const prior = byProvider.get(id);
+        if (
+            prior &&
+            (prior.processingStatus !== "PENDING" || prior.processingStartedAt)
+        ) {
+            continue;
+        }
+
         const { data } = await gmail.users.messages.get({
             userId: "me",
             id,
@@ -551,26 +578,28 @@ export async function fetchAndSaveEmails(
 
         try {
             const parsed = parseGmailMessage(data, integration.userId);
-            const row = await prisma.email.create({ data: parsed.email });
+            const emailId = prior
+                ? prior.id
+                : (await prisma.email.create({ data: parsed.email })).id;
 
             if (parsed.attachments.length > 0) {
                 await saveAttachmentsForEmail({
                     gmail,
                     messageId: id,
                     userId: integration.userId,
-                    emailId: row.id,
+                    emailId,
                     attachments: parsed.attachments,
                 });
             }
 
-            created.push(row.id);
+            saved.push(emailId);
         } catch (e: unknown) {
             const err = e as { code?: string };
             if (err.code !== "P2002") throw e;
         }
     }
 
-    return created;
+    return saved;
 }
 
 

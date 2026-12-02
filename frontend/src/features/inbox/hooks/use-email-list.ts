@@ -13,12 +13,18 @@ function shouldPollList(params: EmailListParams, statuses?: string[]) {
   )
 }
 
-export function useEmailList(params: EmailListParams) {
+export function useEmailList(
+  params: EmailListParams,
+  options?: { poll?: boolean }
+) {
+  const poll = options?.poll ?? false
+
   return useQuery({
     queryKey: inboxKeys.list(params),
     queryFn: () => inboxApi.list(params),
     staleTime: 0,
     refetchInterval: (query) => {
+      if (poll) return 2000
       const items = query.state.data?.items ?? []
       return shouldPollList(
         params,

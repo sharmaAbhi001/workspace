@@ -226,7 +226,7 @@ History can re-notify the same ids. We only want brand-new rows, and only those 
 | `getStorageClient` | Lazy S3 client pointed at MinIO (`forcePathStyle`) |
 | `ensureBucket` | Create bucket on first use if missing |
 | `putAttachmentObject` | Upload file bytes to MinIO |
-| `buildAttachmentStorageKey` | Key: `attachments/{userId}/{emailId}/{providerAttachmentId}/{filename}` |
+| `buildAttachmentStorageKey` | Key: `attachments/{userId}/{emailId}/{sha256(providerAttachmentId)}/{filename}`. The raw Gmail id is kept on the row, not in the object path, because those ids exceed MinIO's 255-character path-segment limit. |
 
 ---
 

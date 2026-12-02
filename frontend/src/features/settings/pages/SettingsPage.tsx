@@ -1,19 +1,10 @@
 import type { ComponentType, SVGProps } from "react"
 
-import {
-  GoogleCalendarIcon,
-  GoogleDocsIcon,
-  GoogleMeetIcon,
-  TeamsIcon,
-  WhatsAppIcon,
-} from "@/shared/components/icons/BrandIcons"
+import { TeamsIcon, WhatsAppIcon } from "@/shared/components/icons/BrandIcons"
 
 import { GmailConnectCard } from "../components/GmailConnectCard"
 
 const upcoming: { name: string; icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
-  { name: "Google Docs", icon: GoogleDocsIcon },
-  { name: "Google Calendar", icon: GoogleCalendarIcon },
-  { name: "Google Meet", icon: GoogleMeetIcon },
   { name: "WhatsApp", icon: WhatsAppIcon },
   { name: "Microsoft Teams", icon: TeamsIcon },
 ]
@@ -24,8 +15,8 @@ export function SettingsPage() {
       <section>
         <h1 className="font-display text-4xl font-semibold sm:text-5xl">Integrations</h1>
         <p className="mt-3 max-w-xl text-muted-foreground">
-          Choose which accounts Workspace can read. You can disconnect any of
-          them at any time.
+          Connect Google once for mail, Docs, Calendar, and Meet. You can
+          disconnect an account at any time.
         </p>
       </section>
 

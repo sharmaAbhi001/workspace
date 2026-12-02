@@ -17,10 +17,12 @@ export function PrivacyPage() {
           (stored as a hash), or your Google profile if you sign in with Google.
         </li>
         <li>
-          <strong>Gmail, read-only.</strong> When you connect a Gmail account we
-          request the <code>gmail.readonly</code> permission. This lets us read
-          messages, their metadata, and attachments. It does not let us send,
-          delete, or change anything in your mailbox.
+          <strong>Google account you connect.</strong> One consent asks Google
+          for mail (<code>gmail.modify</code>), Calendar (
+          <code>calendar.events</code>), Docs (<code>documents.readonly</code>
+          ), Drive (<code>drive.readonly</code>), and Meet recordings (
+          <code>drive.meet.readonly</code>). Mail can be read, drafted, labeled,
+          and sent only after you approve. We do not permanently delete mail.
         </li>
         <li>
           <strong>Documents you upload</strong>, such as pricing sheets, FAQs,
@@ -55,14 +57,14 @@ export function PrivacyPage() {
 
       <h2>Storage and security</h2>
       <p>
-        Gmail access tokens are encrypted at rest. Data is sent over encrypted
+        Google access tokens are encrypted at rest. Data is sent over encrypted
         connections. Access inside our team is limited to what is needed to run
         and support the service.
       </p>
 
       <h2>Your choices</h2>
       <ul>
-        <li>Disconnect a Gmail account at any time from Integrations. Access stops immediately.</li>
+        <li>Disconnect a Google account at any time from Integrations. Access stops immediately.</li>
         <li>You can also remove access from your Google Account under Security, Third-party access.</li>
         <li>To delete your account and the data we hold, contact us at <ContactLine />.</li>
       </ul>

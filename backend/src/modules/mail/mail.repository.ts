@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "../../config/database/client.js";
+import { htmlToReadableText } from "../../utils/email-body.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { ProcessingStatus } from "../../generated/prisma/enums.js";
 import { IMailRepository } from "./mail.interface.js";
@@ -33,7 +34,7 @@ const draftSelect = {
 } as const;
 
 function snippet(body: string): string {
-    const text = body.replace(/\s+/g, " ").trim();
+    const text = htmlToReadableText(body).replace(/\s+/g, " ").trim();
     if (text.length <= SNIPPET_LENGTH) return text;
     return `${text.slice(0, SNIPPET_LENGTH - 1)}…`;
 }
@@ -160,7 +161,7 @@ export class MailRepository implements IMailRepository {
         return {
             id: email.id,
             subject: email.subject,
-            body: email.body,
+            body: htmlToReadableText(email.body),
             fromEmail: email.fromEmail,
             fromName: email.fromName,
             toEmail: email.toEmail,

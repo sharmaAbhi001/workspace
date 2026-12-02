@@ -12,6 +12,7 @@ import {
     markDraftNeedsHumanWrite,
     markDraftTimedOut,
     markEmailProcessingDone,
+    markEmailProcessingFailed,
     runEmailDraftAgent,
     saveDraftRound,
     saveEmailExtractions,
@@ -109,6 +110,11 @@ export const processGmailEmails = inngest.createFunction(
         id: "process-gmail-emails",
         concurrency: { key: "event.data.emailId", limit: 1 },
         triggers: [gmailEmailProcessingRequested],
+        onFailure: async ({ event }) => {
+            const emailId = event.data.event.data.emailId;
+            if (!emailId) return;
+            await markEmailProcessingFailed(emailId);
+        },
     },
     async ({ event, step }) => {
         const { userId, emailId } = event.data;

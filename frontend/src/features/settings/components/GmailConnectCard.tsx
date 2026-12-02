@@ -3,7 +3,12 @@ import { useEffect, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 
 import { getApiErrorMessage } from "@/shared/api/error"
-import { GmailIcon } from "@/shared/components/icons/BrandIcons"
+import {
+  GmailIcon,
+  GoogleCalendarIcon,
+  GoogleDocsIcon,
+  GoogleMeetIcon,
+} from "@/shared/components/icons/BrandIcons"
 import { Button } from "@/shared/components/ui/button"
 
 import { useConnectGmail } from "../hooks/use-connect-gmail"
@@ -29,11 +34,11 @@ export function GmailConnectCard() {
     if (!status) return
 
     if (status === "connected") {
-      setBanner("Gmail connected successfully.")
+      setBanner("Google connected successfully.")
       void integrations.refetch()
     } else if (status === "error") {
       setBanner(
-        searchParams.get("message") ?? "Could not connect Gmail. Try again."
+        searchParams.get("message") ?? "Could not connect Google. Try again."
       )
     }
 
@@ -48,7 +53,7 @@ export function GmailConnectCard() {
     setError(null)
     connectGmail.mutate(undefined, {
       onError: (err) => {
-        setError(getApiErrorMessage(err, "Could not start Gmail connect"))
+        setError(getApiErrorMessage(err, "Could not start Google connect"))
       },
     })
   }
@@ -58,11 +63,16 @@ export function GmailConnectCard() {
       <section className="overflow-hidden rounded-2xl border bg-card">
         <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:p-6">
           <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border bg-background">
-            <GmailIcon className="size-7" />
+            <span className="grid grid-cols-2 gap-0.5">
+              <GmailIcon className="size-4" />
+              <GoogleDocsIcon className="size-4" />
+              <GoogleCalendarIcon className="size-4" />
+              <GoogleMeetIcon className="size-4" />
+            </span>
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg font-semibold">Gmail</h2>
+              <h2 className="text-lg font-semibold">Google</h2>
               {gmailAccounts.length > 0 ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
                   <span className="size-1.5 rounded-full bg-success" />
@@ -71,8 +81,8 @@ export function GmailConnectCard() {
               ) : null}
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
-              Workspace reads new mail to sort it and draft replies. It never
-              sends anything without your approval.
+              One connect covers mail, Docs, Calendar, and Meet. Nothing is
+              sent without your approval.
             </p>
           </div>
           <Button
@@ -84,7 +94,7 @@ export function GmailConnectCard() {
               setOpen(true)
             }}
           >
-            {gmailAccounts.length > 0 ? "Add another account" : "Connect Gmail"}
+            {gmailAccounts.length > 0 ? "Add another account" : "Connect Google"}
           </Button>
         </div>
 
@@ -108,7 +118,9 @@ export function GmailConnectCard() {
                   className="flex items-center justify-between gap-3 px-5 py-3.5 sm:px-6"
                 >
                   <p className="truncate text-sm font-medium">{account.providerEmail}</p>
-                  <span className="shrink-0 text-xs text-muted-foreground">Syncing</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    {account.watchExpiresAt ? "Syncing" : "Connected"}
+                  </span>
                 </li>
               ))}
             </ul>

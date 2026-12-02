@@ -6,6 +6,8 @@ import type {
   EmailDetail,
   EmailListParams,
   EmailListResult,
+  GmailReconcileInput,
+  GmailReconcileResult,
   SeedEmailsResult,
 } from "../types"
 
@@ -78,6 +80,15 @@ export const inboxApi = {
       .then((response) => {
         const data = response.data.data
         if (!data) throw new Error("Seed result missing")
+        return data
+      }),
+
+  reconcile: (body: GmailReconcileInput) =>
+    api
+      .post<ApiSuccess<GmailReconcileResult>>("/api/v1/mail/gmail/reconcile", body)
+      .then((response) => {
+        const data = response.data.data
+        if (!data?.accepted) throw new Error("Gmail sync was not accepted")
         return data
       }),
 }

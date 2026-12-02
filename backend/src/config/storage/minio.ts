@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
     CreateBucketCommand,
     HeadBucketCommand,
@@ -86,6 +87,11 @@ export function buildAttachmentStorageKey(parts: {
     providerAttachmentId: string;
     filename: string;
 }): string {
-    const safeName = parts.filename.replace(/[^a-zA-Z0-9._-]+/g, "_").slice(0, 180) || "file";
-    return `attachments/${parts.userId}/${parts.emailId}/${parts.providerAttachmentId}/${safeName}`;
+    const safeName = parts.filename.replace(/[^a-zA-Z0-9._-]+/g, "_").slice(0, 120) || "file";
+    // Gmail attachment ids are often longer than 255 characters. MinIO stores
+    // each path segment as a directory name and rejects those keys.
+    const attachmentKey = createHash("sha256")
+        .update(parts.providerAttachmentId)
+        .digest("hex");
+    return `attachments/${parts.userId}/${parts.emailId}/${attachmentKey}/${safeName}`;
 }

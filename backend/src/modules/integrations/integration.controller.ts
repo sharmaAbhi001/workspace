@@ -24,7 +24,7 @@ export class IntegrationController {
         await new Promise<void>((resolve, reject) => {
             req.session.save((error) => {
                 if (error) {
-                    reject(new ApiError("Could not start Gmail connect", 500));
+                    reject(new ApiError("Could not start Google connect", 500));
                     return;
                 }
 
@@ -62,7 +62,7 @@ export class IntegrationController {
         const oauthSession = req.session.gmailOAuth;
 
         if (typeof code !== "string" || typeof state !== "string") {
-            return redirectWithError("Invalid Gmail OAuth callback");
+            return redirectWithError("Invalid Google connection");
         }
 
         if (!oauthSession) {
@@ -80,10 +80,13 @@ export class IntegrationController {
 
             return res.redirect(`${frontendOrigin}/app/settings?gmail=connected`);
         } catch (error) {
+            console.error("Google connect failed", error);
             const message =
                 error instanceof ApiError
                     ? error.message
-                    : "Could not connect Gmail";
+                    : error instanceof Error && error.message
+                        ? error.message
+                        : "Could not connect Google";
             return redirectWithError(message);
         } finally {
             delete req.session.gmailOAuth;

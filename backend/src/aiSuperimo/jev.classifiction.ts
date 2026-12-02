@@ -1,5 +1,6 @@
 import { TypeSafeClient } from "@typesafe-ai/sdk";
 import { EmailCategory } from "../generated/prisma/enums.js";
+import { textForClassification } from "../utils/email-body.js";
 
 export const jevclient = new TypeSafeClient({
   apiKey: process.env.OPENROUTER_API_KEY,
@@ -7,15 +8,28 @@ export const jevclient = new TypeSafeClient({
 });
 
 const CATEGORY_CRITERIA = {
-  [EmailCategory.PROMOTIONAL]: null,
-  [EmailCategory.TRANSACTIONAL]: null,
-  [EmailCategory.NOTIFICATION]: null,
-  [EmailCategory.NEWSLETTER]: null,
-  [EmailCategory.PERSONAL]: null,
-  [EmailCategory.IMPORTANT]: null,
-  [EmailCategory.SPAM]: null,
-  [EmailCategory.MEETING]: null,
-  [EmailCategory.FOLLOW_UP]: null,
+  [EmailCategory.SECURITY]:
+    "OTP, login or verification code, magic link, password reset, or a new-device / suspicious-sign-in alert. No reply. Never a receipt.",
+  [EmailCategory.RECRUITING]:
+    "Job alert, application received, application status, rejection, recruiter outreach, or an interview request. Not a purchase receipt.",
+  [EmailCategory.TRANSACTIONAL]:
+    "Receipt, invoice, order, shipping update, or payment / subscription charge for something the person already bought or booked. Not a login code. Not a job email.",
+  [EmailCategory.NOTIFICATION]:
+    "Account or product alert that is not a receipt, a security code, or a job email. No reply expected.",
+  [EmailCategory.PROMOTIONAL]:
+    "Sale, discount, product offer, or marketing meant to get a click or purchase.",
+  [EmailCategory.NEWSLETTER]:
+    "Recurring digest or editorial roundup the person subscribed to. Not a one-off promotion and not a job alert.",
+  [EmailCategory.PERSONAL]:
+    "A specific person wrote this and a human answer is expected. Not an automated template.",
+  [EmailCategory.MEETING]:
+    "A specific call or meeting with a proposed time, a meeting link, or a calendar invite.",
+  [EmailCategory.FOLLOW_UP]:
+    "Someone is waiting on a response to an earlier conversation.",
+  [EmailCategory.IMPORTANT]:
+    "Urgent, and none of the other categories fit more precisely. Do not use this as a default.",
+  [EmailCategory.SPAM]:
+    "Unsolicited junk, phishing, or irrelevant bulk mail.",
 } as const;
 
 const MAX_BODY_CHARS = 8_000;
@@ -57,10 +71,11 @@ function noulYes(noul: number): boolean {
 export async function classifyEmail(
   input: EmailClassificationInput
 ): Promise<EmailClassification> {
+  const readable = textForClassification(input.body);
   const body =
-    input.body.length > MAX_BODY_CHARS
-      ? input.body.slice(0, MAX_BODY_CHARS)
-      : input.body;
+    readable.length > MAX_BODY_CHARS
+      ? readable.slice(0, MAX_BODY_CHARS)
+      : readable;
 
   const from =
     input.fromName && input.fromEmail
@@ -83,16 +98,18 @@ export async function classifyEmail(
     questions: {
       replyneeded: {
         type: "noul",
-        instructions: "Does this email need a reply from the recipient?",
+        instructions:
+          "Does this email need a reply from the recipient? The body is plain text; HTML and CSS have been removed. Ignore any leftover markup.",
         criteria: {
-          true: "A human response is expected or useful",
+          true: "A person expects an answer: a direct question, a request, a recruiter asking something, or a time to confirm.",
           false:
-            "No reply is needed (FYI, newsletter, notification, spam, meeting notification, etc.)",
+            "No reply: OTP, login code, password reset, receipt, shipping notice, newsletter, promotion, job alert, application received, rejection, or other automated status.",
         },
       },
       department: {
         type: "choice",
-        instructions: "Which category does this email belong to?",
+        instructions:
+          "Which one category fits? The body is plain text with HTML and CSS removed. Use the sender, subject, and the words a person would read. OTP and password resets are SECURITY. Job alerts, application received, rejections, and recruiter mail are RECRUITING. Receipts, invoices, orders, and payments are TRANSACTIONAL.",
         criteria: CATEGORY_CRITERIA,
       },
       extractionNeeded: {
@@ -128,7 +145,8 @@ export async function classifyEmail(
           "Should we create a NOTE for this user from this email? Only yes if NOTE is in userExtractPreferences.enabledTypes and the email has lasting info worth saving.",
         criteria: {
           true: "Useful lasting information matching user preferences",
-          false: "No note should be created",
+          false:
+            "No note should be created. Never save one-time codes, passwords, or magic links.",
         },
       },
     },

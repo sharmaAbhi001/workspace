@@ -25,9 +25,13 @@ export const gmailOAuthConfig = {
         return requireEnv("PUBSUB_TOPIC");
     },
 
-    // Consent: read email only (for now)
+    // One Google consent for the workspace. Login stays on openid/email/profile.
     scopes: [
-        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.modify",
+        "https://www.googleapis.com/auth/calendar.events",
+        "https://www.googleapis.com/auth/documents.readonly",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/drive.meet.readonly",
     ] as string[],
 };
 

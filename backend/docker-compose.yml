@@ -26,6 +26,24 @@ services:
       - minio_data:/data
     restart: unless-stopped
 
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres-yourworkspace
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: neondb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d neondb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
   redis:
      image: redis:7-alpine
      container_name: redis-yourworkspace
@@ -33,10 +51,22 @@ services:
        - "6379:6379"
      volumes:
        - redis_data:/data
-     command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD}
+     environment:
+       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+     command:
+       - /bin/sh
+       - -c
+       - |
+         if [ -n "$$REDIS_PASSWORD" ]; then
+           exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"
+         else
+           exec redis-server --appendonly yes
+         fi
      restart: unless-stopped
 
 volumes:
+  postgres_data:
+    driver: local
   redis_data:
     driver: local
   minio_data:

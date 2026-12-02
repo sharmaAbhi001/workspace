@@ -163,17 +163,17 @@ export function DashboardPage() {
             <InboxField className="absolute inset-0 [mask-image:linear-gradient(to_right,transparent,black_35%)]" />
           </div>
           <div className="relative max-w-md p-6 sm:p-8">
-            <h2 className="text-xl font-medium tracking-tight">Connect Gmail to get your first drafts</h2>
+            <h2 className="text-xl font-medium tracking-tight">Connect Google to get your first drafts</h2>
             <p className="mt-2 text-sm text-ink-foreground/70">
               Workspace starts sorting new mail as soon as an inbox is linked.
-              Access is read-only, and nothing is sent without you.
+              Nothing is sent without your approval.
             </p>
             <Link
               to={paths.settings}
               className="mt-5 inline-flex h-10 items-center gap-2 rounded-md bg-ink-foreground px-4 text-sm font-medium text-ink transition-opacity hover:opacity-90"
             >
               <Plug className="size-4" />
-              Connect Gmail
+              Connect Google
             </Link>
           </div>
         </section>

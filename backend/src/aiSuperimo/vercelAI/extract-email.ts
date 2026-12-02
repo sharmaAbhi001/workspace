@@ -1,6 +1,8 @@
 import { generateObject } from "ai";
 import { NonRetriableError } from "inngest";
 import { prisma } from "../../config/database/client.js";
+import { htmlToReadableText } from "../../utils/email-body.js";
+import { assertOpenAiQuota, rethrowAiFailure } from "./ai-errors.js";
 import type { ExtractIntents } from "../jev.classifiction.js";
 import { EXTRACTION_MODEL } from "./openai.js";
 import {
@@ -93,26 +95,35 @@ export async function extractEmailDetails(
     throw new NonRetriableError("email not found for extraction");
   }
 
+  const readable = htmlToReadableText(email.body);
   const body =
-    email.body.length > MAX_BODY_CHARS
-      ? email.body.slice(0, MAX_BODY_CHARS)
-      : email.body;
+    readable.length > MAX_BODY_CHARS
+      ? readable.slice(0, MAX_BODY_CHARS)
+      : readable;
 
-  const { object } = await generateObject({
-    model: EXTRACTION_MODEL,
-    schema: emailExtractionSchema,
-    schemaName: "EmailExtraction",
-    schemaDescription:
-      "Structured notes, reminders, and meetings extracted from an email",
-    system: buildSystemPrompt(input.extractIntents),
-    prompt: buildUserPrompt({
-      subject: email.subject,
-      body,
-      fromEmail: email.fromEmail,
-      fromName: email.fromName,
-      extractIntents: input.extractIntents,
-    }),
-  });
+  assertOpenAiQuota();
+  let object: EmailExtraction;
+  try {
+    const generated = await generateObject({
+      model: EXTRACTION_MODEL,
+      maxRetries: 0,
+      schema: emailExtractionSchema,
+      schemaName: "EmailExtraction",
+      schemaDescription:
+        "Structured notes, reminders, and meetings extracted from an email",
+      system: buildSystemPrompt(input.extractIntents),
+      prompt: buildUserPrompt({
+        subject: email.subject,
+        body,
+        fromEmail: email.fromEmail,
+        fromName: email.fromName,
+        extractIntents: input.extractIntents,
+      }),
+    });
+    object = generated.object;
+  } catch (error) {
+    rethrowAiFailure(error);
+  }
 
   // Drop disabled intents even if the model returned them.
   return {

@@ -19,6 +19,7 @@ export {
   markDraftNeedsHumanWrite,
   markDraftTimedOut,
   markEmailProcessingDone,
+  markEmailProcessingFailed,
   saveDraftRound,
 } from "./save-draft.js";
 export type { SaveDraftInput, SavedDraft } from "./save-draft.js";

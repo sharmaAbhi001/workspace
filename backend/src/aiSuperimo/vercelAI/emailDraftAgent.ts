@@ -7,6 +7,8 @@ import {
 import { NonRetriableError } from "inngest";
 import { z } from "zod";
 import { prisma } from "../../config/database/client.js";
+import { htmlToReadableText } from "../../utils/email-body.js";
+import { assertOpenAiQuota, rethrowAiFailure } from "./ai-errors.js";
 import type { EmailCategory } from "../../generated/prisma/enums.js";
 import { DRAFT_MODEL, DRAFT_MODEL_ID } from "./openai.js";
 
@@ -173,16 +175,18 @@ export async function runEmailDraftAgent(
     throw new NonRetriableError("email not found for draft agent");
   }
 
+  const readable = htmlToReadableText(email.body);
   const body =
-    email.body.length > MAX_BODY_CHARS
-      ? email.body.slice(0, MAX_BODY_CHARS)
-      : email.body;
+    readable.length > MAX_BODY_CHARS
+      ? readable.slice(0, MAX_BODY_CHARS)
+      : readable;
 
   const category = input.category ?? email.category;
   const tools = createDraftTools(input.userId, input.emailId);
 
   const agent = new ToolLoopAgent({
     model: DRAFT_MODEL,
+    maxRetries: 0,
     instructions: buildInstructions(category),
     tools,
     stopWhen: stepCountIs(8),
@@ -193,18 +197,24 @@ export async function runEmailDraftAgent(
     }),
   });
 
-  const result = await agent.generate({
-    prompt: buildPrompt({
-      subject: email.subject,
-      body,
-      fromEmail: email.fromEmail,
-      fromName: email.fromName,
-      category,
-      round: input.round,
-      editInstructions: input.editInstructions,
-      previousDraft: input.previousDraft,
-    }),
-  });
+  assertOpenAiQuota();
+  let result;
+  try {
+    result = await agent.generate({
+      prompt: buildPrompt({
+        subject: email.subject,
+        body,
+        fromEmail: email.fromEmail,
+        fromName: email.fromName,
+        category,
+        round: input.round,
+        editInstructions: input.editInstructions,
+        previousDraft: input.previousDraft,
+      }),
+    });
+  } catch (error) {
+    rethrowAiFailure(error);
+  }
 
   if (!result.output) {
     throw new Error("draft agent did not produce structured output");

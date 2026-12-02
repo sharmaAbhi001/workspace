@@ -1,7 +1,7 @@
 import { Check, Loader2 } from "lucide-react"
 import { useState } from "react"
 
-import { GmailIcon } from "@/shared/components/icons/BrandIcons"
+import { GoogleIcon } from "@/shared/components/icons/BrandIcons"
 import { Button } from "@/shared/components/ui/button"
 import {
   Dialog,
@@ -15,9 +15,31 @@ import { cn } from "@/shared/lib/utils"
 
 const permissions = [
   {
-    id: "gmail.readonly",
-    label: "Read your Gmail messages",
-    detail: "Classify mail, extract notes, and draft replies. Nothing is sent without your approval.",
+    id: "gmail.modify",
+    label: "Mail",
+    detail:
+      "Read, draft, and send mail after you approve. Update labels.",
+  },
+  {
+    id: "calendar.events",
+    label: "Calendar",
+    detail:
+      "See your schedule and book meetings, including a Meet link.",
+  },
+  {
+    id: "documents.readonly",
+    label: "Docs",
+    detail: "Read your Google Docs.",
+  },
+  {
+    id: "drive.readonly",
+    label: "Drive",
+    detail: "Find those Docs in Drive.",
+  },
+  {
+    id: "drive.meet.readonly",
+    label: "Meet",
+    detail: "Read Meet recordings and transcripts.",
   },
 ] as const
 
@@ -49,12 +71,13 @@ export function GmailConsentDialog({
       <DialogContent showCloseButton={!isPending}>
         <DialogHeader>
           <div className="mb-2 flex size-10 items-center justify-center rounded-lg bg-muted">
-            <GmailIcon className="size-6" />
+            <GoogleIcon className="size-6" />
           </div>
-          <DialogTitle>Connect Gmail</DialogTitle>
+          <DialogTitle>Connect Google</DialogTitle>
           <DialogDescription>
-            Workspace will ask Google for permission. Review what we need, then
-            continue to Google Authorization.
+            Workspace will ask Google for permission to use mail, Docs,
+            Calendar, and Meet. Review what we need, then continue to Google
+            Authorization.
           </DialogDescription>
         </DialogHeader>
 
@@ -88,7 +111,7 @@ export function GmailConsentDialog({
             className="mt-0.5 size-4 accent-primary"
           />
           <span className="text-sm text-foreground">
-            I understand Workspace will access my Gmail with{" "}
+            I understand Workspace will access my Google account with{" "}
             <span className="font-medium">Google Authorization</span>, and
             nothing is sent without my approval.
           </span>

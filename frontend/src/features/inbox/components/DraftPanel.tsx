@@ -46,17 +46,13 @@ export function DraftPanel({ email }: DraftPanelProps) {
       <div className="space-y-2 rounded-lg border p-3">
         <p className="text-sm font-medium">
           {email.processingStatus === "PROCESSING"
-            ? "Processing…"
-            : "Queued for Inngest"}
+            ? "Reading this message…"
+            : "Queued"}
         </p>
         <p className="text-sm text-muted-foreground">
-          Insert sample emails now sends{" "}
-          <code className="text-xs">gmail/emails.process.requested</code>. Watch
-          the run at localhost:8288. Email id:
+          Synced mail is classified and drafted in the background. This panel
+          refreshes when a reply is ready.
         </p>
-        <code className="block break-all rounded-md bg-muted px-2 py-1 text-xs">
-          {email.id}
-        </code>
       </div>
     )
   }
@@ -66,7 +62,7 @@ export function DraftPanel({ email }: DraftPanelProps) {
       <div className="space-y-2 rounded-lg border p-3">
         <p className="text-sm font-medium">Rewriting draft…</p>
         <p className="text-sm text-muted-foreground">
-          Inngest is generating the next round. This panel refreshes automatically.
+          The next draft is being written. This panel refreshes automatically.
         </p>
       </div>
     )

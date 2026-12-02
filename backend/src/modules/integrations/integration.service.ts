@@ -71,7 +71,7 @@ export class IntegrationService implements IIntegrationService {
             expiresAt: tokens.expiry_date ? new Date(tokens.expiry_date) : null,
         };
 
-        // Read-email scope only — no OpenID id_token. Mailbox email is the stable account key.
+        // No OpenID id_token on this consent. Mailbox email is the stable account key.
         const providerEmail = await getGmailProfileEmail(input.accessToken);
 
         const existing = await this.integrationRepository.findByProviderAccountId(
@@ -83,7 +83,19 @@ export class IntegrationService implements IIntegrationService {
             throw new ApiError("This Gmail is already connected to another account", 409);
         }
 
-        const watch = await startGmailWatch(input.accessToken, input.refreshToken);
+        // The mailbox connection is valid without push. A missing or placeholder
+        // Pub/Sub topic must not throw away the account the user just authorized.
+        let historyId: string | null = null;
+        let watchExpiresAt: Date | null = null;
+
+        try {
+            const watch = await startGmailWatch(input.accessToken, input.refreshToken);
+            historyId = watch.historyId;
+            watchExpiresAt = watch.watchExpiresAt;
+        } catch (error) {
+            const message = error instanceof Error ? error.message : "Gmail watch failed";
+            console.error(`Google account saved without live mail watch: ${message}`);
+        }
 
         await this.integrationRepository.upsertByProviderAccountId({
             userId: sessionUserId,
@@ -93,8 +105,8 @@ export class IntegrationService implements IIntegrationService {
             accessToken: input.accessToken,
             refreshToken: input.refreshToken ?? existing?.refreshToken ?? null,
             expiresAt: input.expiresAt,
-            historyId: watch.historyId,
-            watchExpiresAt: watch.watchExpiresAt,
+            historyId,
+            watchExpiresAt,
             status: "ACTIVE",
         });
     }

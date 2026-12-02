@@ -8,6 +8,8 @@ export const EMAIL_CATEGORIES = [
   "SPAM",
   "MEETING",
   "FOLLOW_UP",
+  "SECURITY",
+  "RECRUITING",
 ] as const
 
 export type EmailCategory = (typeof EMAIL_CATEGORIES)[number]
@@ -161,4 +163,14 @@ export type SeededEmail = {
 
 export type SeedEmailsResult = {
   emails: SeededEmail[]
+}
+
+export type GmailReconcileInput = {
+  integrationId: string
+  from: string
+  to: string
+}
+
+export type GmailReconcileResult = {
+  accepted: true
 }
