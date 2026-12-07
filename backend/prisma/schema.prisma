@@ -23,6 +23,7 @@ model User {
   aiwrittenEamils AIWrittenEmail[]
   agents         AgentRun[]
   attachment     Attachment[]
+  knowledgeSource  KnowledgeSource[] 
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 }
@@ -327,4 +328,66 @@ model AgentRun {
 
   @@index([userId, createdAt])
   @@index([userId, status])
+}
+
+enum SourceType {
+  PDF 
+  DOCX 
+  Text
+  URL
+  YOUTUBE
+}
+
+enum KnowledgeStatus {
+  PENDING_UPLOAD
+  QUEUED
+  PROCESSING
+  READY
+  FAILED
+}
+
+model KnowledgeSource {
+  id String @id @default(uuid())
+  userId String
+  type  SourceType 
+  title String
+  originalRef String
+  mimeType String?
+  sizeBytes Int?
+  contentHash String
+
+  status  KnowledgeStatus @default(PENDING_UPLOAD)
+  errorMessage String?
+  extractedTextKey String?
+  embeddingModel String?
+  chunkCount Int @default(0)
+
+  chunks  KnowledgeChunk[]
+
+  user  User @relation(fields:[userId],references:[id], onDelete:Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@unique([userId, contentHash])
+  @@index([userId,status])
+
+}
+
+model KnowledgeChunk {
+  id String @id @default(uuid())
+  sourceId String
+  userId String
+
+  chunkIndex Int
+  content String
+  tokenCount Int
+  metadata Json?
+
+  createdAt DateTime @default(now())
+
+  source KnowledgeSource @relation(fields:[sourceId],references:[id], onDelete:Cascade)
+
+  @@unique([sourceId,chunkIndex])
+  @@index([userId])
 }
